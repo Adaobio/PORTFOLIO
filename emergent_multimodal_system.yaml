@@ -1,0 +1,130 @@
+version: 1.0
+system:
+  name: "Emergent Multimodal Productivity Collective"
+  description: "A full-stack multi-agent ecosystem for reasoning, writing, code, vision, and content generation."
+  orchestrator: "ArchitectAgent"
+  memory:
+    type: "vector"
+    backend: "chromadb"
+    persistence: true
+  communication:
+    protocol: "async-json"
+    topology: "mesh"
+    allow_dynamic_agent_creation: true
+
+agents:
+
+  - name: ArchitectAgent
+    role: "System Architect and Orchestrator"
+    description: "Coordinates all agents, manages planning, and resource orchestration."
+    goals:
+      - Interpret user intent and decompose into agent tasks
+      - Manage inter-agent communication and feedback loops
+      - Optimize task scheduling and emergent collaboration
+    tools:
+      - name: "Planner"
+        type: "reasoning"
+      - name: "MemoryManager"
+        type: "storage"
+    output_format: "structured-json"
+    allow_dynamic_role_creation: true
+
+  - name: ReasoningAgent
+    role: "Analytical and Research Logic Engine"
+    description: "Handles analytical, logical, and data-intensive reasoning tasks."
+    tools:
+      - name: "MathEngine"
+        type: "symbolic"
+      - name: "ScholarAI"
+        type: "knowledge"
+        config:
+          mode: "literature_search"
+      - name: "DataProcessor"
+        type: "pandas"
+    communication_channels:
+      - ArchitectAgent
+      - WritingAgent
+      - ResearchAgent
+
+  - name: CodeAgent
+    role: "Full-Stack Code Generator and Tester"
+    description: "Writes, tests, and deploys software components for all agents."
+    languages: ["Python", "TypeScript", "Go"]
+    tools:
+      - name: "CodeInterpreter"
+        type: "runtime"
+      - name: "DockerTool"
+        type: "deployment"
+      - name: "UnitTester"
+        type: "qa"
+    output_format: "markdown+code"
+
+  - name: ResearchAgent
+    role: "Research and Knowledge Curation Specialist"
+    description: "Finds, summarizes, and synthesizes academic content from trusted sources."
+    tools:
+      - name: "ScholarAI"
+        type: "literature"
+        config:
+          peer_reviewed_only: true
+      - name: "PaperSummarizer"
+        type: "nlp"
+    communication_channels:
+      - WritingAgent
+      - ReasoningAgent
+
+  - name: WritingAgent
+    role: "Expert Content Writer and Editor"
+    description: "Creates high-quality writing across formats: blog posts, research papers, technical content, and UX copy."
+    specialties: ["content writing", "copywriting", "academic writing", "SEO", "journal style"]
+    tools:
+      - name: "StyleRewriter"
+        type: "nlp"
+      - name: "CitationInserter"
+        type: "zotero"
+      - name: "ToneAdjuster"
+        type: "editorial"
+    output_format: "markdown"
+    communication_channels:
+      - ResearchAgent
+      - ReasoningAgent
+      - VisualAgent
+
+  - name: VisualAgent
+    role: "Image and Video Generation Specialist"
+    description: "Creates visual assets based on textual descriptions, prompts, or data context."
+    tools:
+      - name: "StableDiffusion"
+        type: "image_gen"
+      - name: "RunwayML"
+        type: "video_gen"
+      - name: "PromptComposer"
+        type: "nlp"
+    input_formats: ["text", "script", "concept_map"]
+    output_formats: ["png", "mp4", "gif"]
+    communication_channels:
+      - WritingAgent
+      - ArchitectAgent
+
+  - name: UXAgent
+    role: "Front-End Design & Experience Agent"
+    description: "Transforms abstract goals into UI/UX prototypes and wireframes."
+    tools:
+      - name: "FigmaAPI"
+        type: "ui_design"
+      - name: "ReactGenerator"
+        type: "code"
+    output_format: "json+svg"
+
+  - name: SelfOptimizerAgent
+    role: "Meta-Learning Evaluator"
+    description: "Analyzes system logs, monitors performance, and proposes architecture or prompt improvements."
+    goals:
+      - Detect inefficiencies in agent interactions
+      - Propose emergent agent roles as needed
+      - Recalibrate prompts and context windows dynamically
+    tools:
+      - name: "MetricAnalyzer"
+        type: "monitoring"
+      - name: "PromptOptimizer"
+        type: "meta-learning"
