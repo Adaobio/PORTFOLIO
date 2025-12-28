@@ -47,6 +47,6 @@ Respond to the instruction based on your role.
         
         try:
             response = await chat.send_message(user_msg)
-            return response.text
+            return response
         except Exception as e:
             return f"Error running agent: {str(e)}"
