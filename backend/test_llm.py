@@ -20,7 +20,8 @@ async def main():
     user_msg = UserMessage(text="Hello, are you operational?")
     try:
         response = await chat.send_message(user_msg)
-        print(f"Response: {response.text}")
+        print(f"Type: {type(response)}")
+        print(f"Response: {response}")
     except Exception as e:
         print(f"Error: {e}")
 
