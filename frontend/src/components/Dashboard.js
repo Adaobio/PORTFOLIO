@@ -1,0 +1,139 @@
+import React, { useState, useEffect, useRef } from 'react';
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+const Dashboard = () => {
+  const [task, setTask] = useState('');
+  const [runId, setRunId] = useState(null);
+  const [status, setStatus] = useState(null);
+  const [logs, setLogs] = useState([]);
+  const [plan, setPlan] = useState([]);
+  const [artifacts, setArtifacts] = useState([]);
+  const logsEndRef = useRef(null);
+
+  const startSimulation = async () => {
+    try {
+      const res = await axios.post(`${API}/run`, { task });
+      setRunId(res.data.id);
+      setPlan(res.data.plan || []);
+    } catch (e) {
+      console.error(e);
+      alert("Failed to start simulation");
+    }
+  };
+
+  const fetchStatus = async () => {
+    if (!runId) return;
+    try {
+      const res = await axios.get(`${API}/run/${runId}`);
+      const data = res.data;
+      setStatus(data.status);
+      setPlan(data.plan || []);
+      setLogs(data.logs || []);
+      setArtifacts(data.artifacts || []);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  useEffect(() => {
+    if (runId) {
+      const interval = setInterval(fetchStatus, 2000);
+      return () => clearInterval(interval);
+    }
+  }, [runId]);
+
+  useEffect(() => {
+    logsEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [logs]);
+
+  return (
+    <div className="min-h-screen bg-gray-900 text-white p-8">
+      <h1 className="text-3xl font-bold mb-8 text-blue-400">Emergent Multimodal Collective</h1>
+      
+      {!runId ? (
+        <div className="max-w-2xl mx-auto bg-gray-800 p-6 rounded-lg shadow-lg">
+          <label className="block mb-2 text-lg">Enter Task for the Collective:</label>
+          <textarea 
+            className="w-full bg-gray-700 p-4 rounded mb-4 text-white"
+            rows="4"
+            value={task}
+            onChange={(e) => setTask(e.target.value)}
+            placeholder="e.g. Write a blog post about the future of AI agents..."
+            data-testid="task-input"
+          />
+          <button 
+            onClick={startSimulation}
+            disabled={!task}
+            className="w-full bg-blue-600 hover:bg-blue-500 py-3 rounded font-bold transition disabled:opacity-50"
+            data-testid="start-btn"
+          >
+            Start Simulation
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Left: Plan & Status */}
+          <div className="bg-gray-800 p-6 rounded-lg h-[80vh] overflow-y-auto">
+            <h2 className="text-xl font-bold mb-4 text-green-400">Operational Plan</h2>
+            <div className="space-y-4">
+              {plan.map((step) => (
+                <div 
+                  key={step.step_id} 
+                  className={`p-4 rounded border-l-4 ${
+                    step.status === 'completed' ? 'border-green-500 bg-gray-700' :
+                    step.status === 'in_progress' ? 'border-yellow-500 bg-gray-700 animate-pulse' :
+                    'border-gray-500 bg-gray-750'
+                  }`}
+                  data-testid={`step-${step.step_id}`}
+                >
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="font-bold text-sm bg-gray-900 px-2 py-1 rounded">{step.agent_name}</span>
+                    <span className="text-xs uppercase tracking-wider">{step.status}</span>
+                  </div>
+                  <p className="text-sm text-gray-300">{step.instruction}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Middle: Logs */}
+          <div className="bg-gray-800 p-6 rounded-lg h-[80vh] flex flex-col">
+            <h2 className="text-xl font-bold mb-4 text-blue-400">System Logs</h2>
+            <div className="flex-1 overflow-y-auto font-mono text-xs space-y-2 bg-black p-4 rounded">
+              {logs.map((log, idx) => (
+                <div key={idx} className="border-b border-gray-800 pb-1">
+                  <span className="text-gray-500">[{new Date(log.timestamp).toLocaleTimeString()}]</span>
+                  <span className="text-yellow-500 ml-2 font-bold">{log.agent}:</span>
+                  <span className="text-gray-300 ml-2">{log.message}</span>
+                </div>
+              ))}
+              <div ref={logsEndRef} />
+            </div>
+          </div>
+
+          {/* Right: Artifacts */}
+          <div className="bg-gray-800 p-6 rounded-lg h-[80vh] overflow-y-auto">
+            <h2 className="text-xl font-bold mb-4 text-purple-400">Generated Artifacts</h2>
+            <div className="space-y-6">
+              {artifacts.map((art, idx) => (
+                <div key={idx} className="bg-gray-700 p-4 rounded">
+                  <div className="text-xs text-gray-400 mb-2">
+                    Generated by <span className="text-white font-bold">{art.creator}</span>
+                  </div>
+                  <pre className="whitespace-pre-wrap text-sm font-mono bg-black p-4 rounded overflow-x-auto text-green-300">
+                    {art.content}
+                  </pre>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Dashboard;
